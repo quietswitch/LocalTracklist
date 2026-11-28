@@ -44,6 +44,7 @@ import com.libreplayer.ui.components.MiniPlayer
 import com.libreplayer.ui.screens.AlbumDetailScreen
 import com.libreplayer.ui.screens.AudioDetailsRoute
 import com.libreplayer.ui.screens.ArtistDetailScreen
+import com.libreplayer.ui.screens.ArtistSongsScreen
 import com.libreplayer.ui.screens.LibraryViewModel
 import com.libreplayer.ui.screens.NowPlayingScreen
 import com.libreplayer.ui.screens.PlaybackQueueScreen
@@ -211,6 +212,27 @@ fun LibrePlayerApp(appContainer: AppContainer) {
                         libraryState = libraryState,
                         onBack = navController::navigateUp,
                         onOpenAlbum = { navController.navigate(AppRoute.AlbumDetail.create(it)) },
+                        onOpenAllSongs = { navController.navigate(AppRoute.ArtistSongs.create(artistId)) },
+                    )
+                }
+                composable(
+                    route = AppRoute.ArtistSongs.route,
+                    arguments = listOf(navArgument("artistId") { type = NavType.StringType }),
+                ) { backStackEntry ->
+                    val artistId = backStackEntry.arguments?.getString("artistId").orEmpty()
+                    ArtistSongsScreen(
+                        artistId = artistId,
+                        libraryState = libraryState,
+                        settings = settings,
+                        onBack = navController::navigateUp,
+                        onPlaySongs = playbackViewModel::playSong,
+                        onAddToQueue = playbackViewModel::addToQueue,
+                        onToggleFavorite = libraryViewModel::toggleFavorite,
+                        onOpenAudioDetails = { navController.navigate(AppRoute.AudioDetails.create(it)) },
+                        onOpenAlbum = { navController.navigate(AppRoute.AlbumDetail.create(it)) },
+                        onOpenArtist = { navController.navigate(AppRoute.ArtistDetail.create(it)) },
+                        playlists = libraryState.playlists,
+                        onAddSongToPlaylist = libraryViewModel::addSongToPlaylist,
                     )
                 }
                 composable(

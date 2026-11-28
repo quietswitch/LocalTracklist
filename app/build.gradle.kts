@@ -19,8 +19,8 @@ android {
         applicationId = "com.libreplayer"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.2.1"
+        versionCode = 9
+        versionName = "1.2.2"
 
         testInstrumentationRunner = "com.libreplayer.migration.SourceMigrationTestRunner"
         vectorDrawables.useSupportLibrary = true

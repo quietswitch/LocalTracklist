@@ -44,7 +44,7 @@ class LibraryOrderingSemanticsTest {
     }
 
     @Test
-    fun `artist order preserves punctuation and articles with semantic ID ties`() {
+    fun `artist order ignores a leading The but preserves punctuation and semantic ID ties`() {
         val artists = listOf(
             Artist("rem", "REM", 1, 1L, null),
             Artist("dots", "R.E.M.", 1, 1L, null),
@@ -55,8 +55,37 @@ class LibraryOrderingSemanticsTest {
         )
 
         assertThat(sortArtists(artists).map(Artist::id))
-            .containsExactly("beatles", "dots", "rem", "the", "unknown-literal", "unknown-missing")
+            .containsExactly("beatles", "the", "dots", "rem", "unknown-literal", "unknown-missing")
             .inOrder()
+    }
+
+    @Test
+    fun `artist and album ordering ignore only a leading standalone The`() {
+        val names = listOf(
+            "The Notorious B.I.G.",
+            "Tears for Fears",
+            "Nirvana",
+            "tHe   Beatles",
+            "Thelonious Monk",
+            "The",
+            "The\tDoors",
+        )
+        val expected = listOf(
+            "tHe   Beatles", "The\tDoors", "Nirvana", "The Notorious B.I.G.",
+            "Tears for Fears", "The", "Thelonious Monk",
+        )
+        assertThat(sortArtists(names.map { Artist(it, it, 1, 1L, null) }).map(Artist::name))
+            .containsExactlyElementsIn(expected).inOrder()
+        assertThat(sortAlbums(names.map { Album(it, it, "Artist", 1, 1L, null) }).map(Album::title))
+            .containsExactlyElementsIn(expected).inOrder()
+        val songs = names.map { song(id = it, title = it, artist = it, album = it) }
+        assertThat(sortSongs(songs, LibrarySortOption.ARTIST).map(Song::id))
+            .containsExactlyElementsIn(expected).inOrder()
+        assertThat(sortSongs(songs, LibrarySortOption.ALBUM).map(Song::id))
+            .containsExactlyElementsIn(expected).inOrder()
+        // Song titles retain their original literal sort rule.
+        assertThat(sortSongs(songs, LibrarySortOption.TITLE).map(Song::id))
+            .containsExactlyElementsIn(names.sortedBy { it.normalizedSortKey() }).inOrder()
     }
 
     @Test

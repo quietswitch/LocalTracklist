@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 (versionCode 9) — Maintenance release candidate
+
+- Open an artist's complete track list through a separate All songs row, keeping the artist album list uncluttered.
+- Ignore a leading standalone The when alphabetizing artist and album names, without changing displayed tags or grouping identities.
+
 ## 1.2.1 (versionCode 8) — Maintenance release candidate
 
 - Keep search text, caret, selection and keyboard composition independent of asynchronous library-search results.

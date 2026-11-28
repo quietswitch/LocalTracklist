@@ -1,11 +1,16 @@
 package com.libreplayer.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -195,6 +200,7 @@ fun ArtistDetailScreen(
     libraryState: LibraryScreenState,
     onBack: () -> Unit,
     onOpenAlbum: (String) -> Unit,
+    onOpenAllSongs: () -> Unit,
 ) {
     // Navigation has already decoded String route arguments exactly once.
     val songs = remember(libraryState.songs, artistId) {
@@ -211,6 +217,43 @@ fun ArtistDetailScreen(
         songs = songs,
         onBack = onBack,
         onOpenAlbum = onOpenAlbum,
+        onOpenAllSongs = onOpenAllSongs,
+    )
+}
+
+@Composable
+fun ArtistSongsScreen(
+    artistId: String,
+    libraryState: LibraryScreenState,
+    settings: AppSettings,
+    onBack: () -> Unit,
+    onPlaySongs: (List<Song>, Int) -> Unit,
+    onAddToQueue: (Song) -> Unit,
+    onToggleFavorite: (String) -> Unit,
+    onOpenAudioDetails: (String) -> Unit,
+    onOpenAlbum: (String) -> Unit,
+    onOpenArtist: (String) -> Unit,
+    playlists: List<UserPlaylist>,
+    onAddSongToPlaylist: (Long, String) -> Unit,
+) {
+    val songs = remember(libraryState.songs, artistId) {
+        artistBrowseSongs(libraryState.songs, artistId)
+    }
+    val artist = libraryState.artists.firstOrNull { it.id == artistId }
+    DetailSongsScreen(
+        title = "All songs",
+        subtitle = artist?.name ?: "${songs.size} songs",
+        songs = songs,
+        settings = settings,
+        playlists = playlists,
+        onBack = onBack,
+        onPlaySongs = onPlaySongs,
+        onAddToQueue = onAddToQueue,
+        onToggleFavorite = onToggleFavorite,
+        onOpenAudioDetails = onOpenAudioDetails,
+        onOpenAlbum = onOpenAlbum,
+        onOpenArtist = onOpenArtist,
+        onAddSongToPlaylist = onAddSongToPlaylist,
     )
 }
 
@@ -222,6 +265,7 @@ private fun ArtistCollectionScreen(
     songs: List<Song>,
     onBack: () -> Unit,
     onOpenAlbum: (String) -> Unit,
+    onOpenAllSongs: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -254,6 +298,15 @@ private fun ArtistCollectionScreen(
             )
         } else {
             LazyColumn(contentPadding = contentPadding) {
+                item {
+                    ListItem(
+                        headlineContent = { Text("All songs") },
+                        supportingContent = { Text("${songs.size} songs") },
+                        trailingContent = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenAllSongs),
+                    )
+                    DividerItem()
+                }
                 if (albums.isNotEmpty()) {
                     item {
                         SectionHeader("Albums")

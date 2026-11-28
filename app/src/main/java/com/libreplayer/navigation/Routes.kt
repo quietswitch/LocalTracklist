@@ -22,6 +22,10 @@ sealed class AppRoute(val route: String) {
         fun create(artistId: String): String = "artist/${Uri.encode(artistId)}"
     }
 
+    data object ArtistSongs : AppRoute("artist_songs/{artistId}") {
+        fun create(artistId: String): String = "artist_songs/${Uri.encode(artistId)}"
+    }
+
     data object PlaylistDetail : AppRoute("playlist/{playlistId}") {
         fun create(playlistId: Long): String = "playlist/$playlistId"
     }

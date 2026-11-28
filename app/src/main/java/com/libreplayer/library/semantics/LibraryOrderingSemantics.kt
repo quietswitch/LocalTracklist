@@ -9,6 +9,16 @@ import java.util.Locale
 /** Q3.3 locale-independent presentation key. Stored metadata and identity are unchanged. */
 internal fun String.normalizedSortKey(): String = trim().lowercase(Locale.ROOT)
 
+/** Ignore only a leading standalone English article in artist and album ordering. */
+internal fun String.artistAlbumSortKey(): String {
+    val key = normalizedSortKey()
+    return if (key.length > 3 && key.startsWith("the") && key[3].isWhitespace()) {
+        key.substring(4).trimStart()
+    } else {
+        key
+    }
+}
+
 /**
  * The product exposes no direction toggle. Text modes are ascending; duration is longest-first;
  * date added is newest-first. Every mode ends with the source-occurrence ID.
@@ -16,38 +26,38 @@ internal fun String.normalizedSortKey(): String = trim().lowercase(Locale.ROOT)
 internal fun songComparator(option: LibrarySortOption): Comparator<Song> =
     when (option) {
         LibrarySortOption.TITLE -> compareBy<Song> { it.resolvedTitle.normalizedSortKey() }
-            .thenBy { it.resolvedArtist.normalizedSortKey() }
-            .thenBy { it.resolvedAlbum.normalizedSortKey() }
+            .thenBy { it.resolvedArtist.artistAlbumSortKey() }
+            .thenBy { it.resolvedAlbum.artistAlbumSortKey() }
             .thenBy(Song::id)
-        LibrarySortOption.ARTIST -> compareBy<Song> { it.resolvedArtist.normalizedSortKey() }
-            .thenBy { it.resolvedAlbum.normalizedSortKey() }
+        LibrarySortOption.ARTIST -> compareBy<Song> { it.resolvedArtist.artistAlbumSortKey() }
+            .thenBy { it.resolvedAlbum.artistAlbumSortKey() }
             .thenBy { it.resolvedTitle.normalizedSortKey() }
             .thenBy(Song::id)
-        LibrarySortOption.ALBUM -> compareBy<Song> { it.resolvedAlbum.normalizedSortKey() }
-            .thenBy { it.resolvedArtist.normalizedSortKey() }
+        LibrarySortOption.ALBUM -> compareBy<Song> { it.resolvedAlbum.artistAlbumSortKey() }
+            .thenBy { it.resolvedArtist.artistAlbumSortKey() }
             .thenBy { it.discNumber.missingOrdinalLast() }
             .thenBy { it.trackNumber.missingOrdinalLast() }
             .thenBy { it.resolvedTitle.normalizedSortKey() }
             .thenBy(Song::id)
         LibrarySortOption.DURATION -> compareByDescending<Song> { it.durationMs.positiveOrMissing() }
             .thenBy { it.resolvedTitle.normalizedSortKey() }
-            .thenBy { it.resolvedArtist.normalizedSortKey() }
-            .thenBy { it.resolvedAlbum.normalizedSortKey() }
+            .thenBy { it.resolvedArtist.artistAlbumSortKey() }
+            .thenBy { it.resolvedAlbum.artistAlbumSortKey() }
             .thenBy(Song::id)
         LibrarySortOption.DATE_ADDED -> compareByDescending<Song> { it.dateAddedEpochSeconds.positiveOrMissing() }
             .thenBy { it.resolvedTitle.normalizedSortKey() }
-            .thenBy { it.resolvedArtist.normalizedSortKey() }
-            .thenBy { it.resolvedAlbum.normalizedSortKey() }
+            .thenBy { it.resolvedArtist.artistAlbumSortKey() }
+            .thenBy { it.resolvedAlbum.artistAlbumSortKey() }
             .thenBy(Song::id)
     }
 
 internal fun albumComparator(): Comparator<Album> =
-    compareBy<Album> { it.title.normalizedSortKey() }
-        .thenBy { resolvedTrackArtist(it.artist).normalizedSortKey() }
+    compareBy<Album> { it.title.artistAlbumSortKey() }
+        .thenBy { resolvedTrackArtist(it.artist).artistAlbumSortKey() }
         .thenBy(Album::id)
 
 internal fun artistComparator(): Comparator<Artist> =
-    compareBy<Artist> { it.name.normalizedSortKey() }
+    compareBy<Artist> { it.name.artistAlbumSortKey() }
         .thenBy(Artist::id)
 
 /** Album members always use numeric disc/track order, independent of the global Song sort. */

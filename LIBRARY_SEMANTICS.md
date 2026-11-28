@@ -78,7 +78,7 @@ Missing album metadata appears under the presentation label `Unknown album`, usi
 
 The Artists surface groups by typed, normalized persisted track artist. Case and surrounding whitespace normalize together; punctuation and articles do not. Missing track artist uses a distinct missing-value ID and the `Unknown artist` presentation label. A literal `Unknown Artist` source tag remains a different group.
 
-Artist rows use `Artist.id`; artist-detail song rows use `Song.id`; nested album rows use the full `Album.id`. Artist detail derives its songs from the current catalog using the artist group ID and derives its album list from those songs' full album group IDs. Therefore same-title albums cannot navigate across artist groups. The displayed artist song count and album count use the same current memberships. There is no separate Play Artist action; selecting a song passes the displayed artist membership and occurrence index unchanged.
+Artist rows use `Artist.id`; the separate artist-detail All songs destination uses `Song.id` for its rows; nested album rows use the full `Album.id`. Artist detail derives its songs from the current catalog using the artist group ID and derives its album list from those songs' full album group IDs. Therefore same-title albums cannot navigate across artist groups. The displayed artist song count and album count use the same current memberships. The artist detail opens an album list with one All songs navigation row, not inline tracks. There is no separate Play Artist action; selecting a song in All songs passes the displayed artist membership and occurrence index unchanged.
 
 ### Refresh coherence and adjacent domains
 
@@ -94,7 +94,7 @@ Q3.3 consumes Q3.1 Song identity and Q3.2 Album/Artist identities and membership
 
 ### Deterministic ordering
 
-Text ordering trims surrounding whitespace and lowercases with `Locale.ROOT`. It retains punctuation, articles, accents, and internal whitespace; display text itself is never rewritten. Every comparator ends in the relevant semantic identity, so equal visible metadata never relies on repository or collection input order.
+Text ordering trims surrounding whitespace and lowercases with `Locale.ROOT`. It retains punctuation, accents, and internal whitespace. For artist and album fields only, a leading standalone case-insensitive `The` followed by whitespace is ignored in the sort key. A name consisting solely of `The`, other words beginning with `the`, and song titles retain their literal sort keys. Display text itself is never rewritten. Every comparator ends in the relevant semantic identity, so equal visible metadata never relies on repository or collection input order.
 
 The Songs surface exposes one persisted sort preference and no direction toggle:
 
@@ -106,7 +106,7 @@ The Songs surface exposes one persisted sort preference and no direction toggle:
 
 Thus descending modes reverse only their primary numeric field; deterministic textual and identity ties remain ascending. The same Song preference orders Favorites and artist-detail Songs. Artist detail filters the already ordered Song list, and its Album rows filter the already ordered top-level Album list; it does not maintain independent comparators.
 
-Albums have one current default order and no user-selectable Album sort mode: normalized title, resolved grouping-artist presentation, then full semantic Album ID. Artists likewise have one default order: normalized display name, then semantic Artist ID. `The` and punctuation are not stripped, so `Beatles` and `The Beatles`, and `R.E.M.` and `REM`, remain distinct and follow ordinary deterministic lexical ordering.
+Albums have one current default order and no user-selectable Album sort mode: normalized title, resolved grouping-artist presentation, then full semantic Album ID. Artists likewise have one default order: normalized display name, then semantic Artist ID. A leading standalone `The` is ignored for artist and album ordering only; punctuation is retained. `Beatles` and `The Beatles` remain distinct groups even when their sort keys are equal, with deterministic semantic ID ties. `R.E.M.` and `REM` remain distinct.
 
 Album detail does not inherit the global Song preference. Its members always sort by positive disc number, positive track number, normalized resolved title, then Song ID. Valid ordinals precede missing/non-positive ordinals at each numeric level. Track 2 therefore precedes Track 10 numerically; duplicate ordinals and duplicate visible metadata remain deterministic independent occurrences.
 
@@ -403,7 +403,7 @@ Closeout recovered the completed final-code authorities on 2026-09-10: **199 uni
 | All five exposed Song modes | Exact primary direction plus ascending deterministic ties and Song ID | Correct and covered |
 | Equal/case/whitespace Song metadata | `Locale.ROOT` presentation keys; occurrence ID final tie | Corrected and covered |
 | Album same-title ordering | Title, grouping artist, full Album ID | Corrected and covered |
-| Artist punctuation/articles/unknown labels | Display key plus Artist ID; no stripping or merge | Corrected and covered |
+| Artist punctuation/articles/unknown labels | Leading standalone `The` ignored in the sort key only; punctuation and semantic IDs retained; no merge | Updated for artist/album article ordering |
 | Album detail multidisc/2-vs-10/missing/duplicate ordinals | Numeric positive ordinals, missing last, title/ID tie | Corrected and covered |
 | Sort persistence and invalid value | Existing DataStore enum; Title fallback | Correct and covered |
 | Song/Album/Artist field scope | Explicit presentation fields; no path/ID/URI | Corrected and covered |
